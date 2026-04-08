@@ -1,0 +1,20 @@
+CREATE TABLE Titles
+	(show_id NVARCHAR(50),
+	type NVARCHAR(50),
+	title NVARCHAR(500),
+	release_year INT,
+	rating NVARCHAR(50),
+	date_added DATE,
+	duration NVARCHAR(50)
+);
+
+INSERT INTO Titles
+SELECT
+	show_id,
+	type,
+	title,
+	release_year,
+	rating,
+	CAST(date_added AS DATE),
+	duration
+FROM dbo.netflix_titles
