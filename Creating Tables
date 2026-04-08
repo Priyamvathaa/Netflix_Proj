@@ -1,20 +1,30 @@
-CREATE TABLE Titles
-	(show_id NVARCHAR(50),
-	type NVARCHAR(50),
-	title NVARCHAR(500),
-	release_year INT,
-	rating NVARCHAR(50),
-	date_added DATE,
-	duration NVARCHAR(50)
-);
+UPDATE dbo.netflix_titles
+SET director = 'Unknown' WHERE director IS NULL;
 
-INSERT INTO Titles
+UPDATE dbo.netflix_titles
+SET country = 'Unknown' WHERE country IS NULL;
+
+ALTER TABLE dbo.netflix_titles
+ADD date_added_clean DATE;
+
+UPDATE dbo.netflix_titles
+SET date_added_clean = TRY_CAST(TRIM(date_added) AS DATE);
+
+SELECT
+	show_id,
+	Value AS genre
+INTO dbo.netflix_genre
+FROM dbo.netflix_titles
+CROSS APPLY string_split(listed_in, ',');
+
+CREATE VIEW netflix_db AS
 SELECT
 	show_id,
 	type,
 	title,
+	country,
+	date_added_clean,
 	release_year,
 	rating,
-	CAST(date_added AS DATE),
 	duration
-FROM dbo.netflix_titles
+FROM dbo.netflix_titles;
