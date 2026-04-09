@@ -1,22 +1,33 @@
+/* Updating the columns where the values are NULL */
+/* ---------------------------------------- */
 UPDATE dbo.netflix_titles
 SET director = 'Unknown' WHERE director IS NULL;
 
 UPDATE dbo.netflix_titles
 SET country = 'Unknown' WHERE country IS NULL;
+/* ------------------------------------------ */
 
+*/ Altering the table by adding a new column and updating the column with correct data type */
+*/ ----------------------------------- */
 ALTER TABLE dbo.netflix_titles
 ADD date_added_clean DATE;
 
 UPDATE dbo.netflix_titles
 SET date_added_clean = TRY_CAST(TRIM(date_added) AS DATE);
+*/ ------------------------------------------ */
 
+*/ Creating a new table from main table by splitting multiple values in a row into single value in each row */
+*/ ------------------------------------ */
 SELECT
 	show_id,
 	Value AS genre
 INTO dbo.netflix_genre
 FROM dbo.netflix_titles
 CROSS APPLY string_split(listed_in, ',');
+*/ --------------------------------------- */
 
+*/ Creating a view for quicker results */
+*/ --------------------------------- */
 CREATE VIEW netflix_db AS
 SELECT
 	show_id,
@@ -28,3 +39,4 @@ SELECT
 	rating,
 	duration
 FROM dbo.netflix_titles;
+*/ -------------------------------------- */
